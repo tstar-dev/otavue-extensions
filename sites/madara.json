@@ -61,6 +61,31 @@
     }
   },
   {
+    "id": "madara.goodtoon",
+    "name": "GoodToon",
+    "lang": "ko",
+    "nsfw": true,
+    "version": 1,
+    "config": {
+      "baseUrl": "https://www.goodtoon013.com",
+      "movingHost": "^(?:www\\.)?goodtoon[0-9]{3}\\.com$",
+      "browse": "cards",
+      "chapters": "reader",
+      "adult": true,
+      "selectors": {
+        "item": ".card-grid a.card",
+        "itemLink": null,
+        "itemTitle": ".subject",
+        "itemImage": ".thumb img:not(.platform-icon)",
+        "next": ".pagination a:contains(다음)",
+        "cover": ".manga-summary-cover img",
+        "description": ".manga-summary-desc",
+        "genre": ".manga-summary-genres",
+        "pages": ".reading-content > img.wp-manga-chapter-img"
+      }
+    }
+  },
+  {
     "id": "madara.hunlightcomics",
     "name": "Hunlight Comics",
     "lang": "en",
@@ -284,6 +309,18 @@
       "archiveAtSearch": true,
       "genreInputs": true,
       "chapters": "ajax",
+      "adult": true
+    }
+  },
+  {
+    "id": "madara.pornhwaz",
+    "name": "Pornhwaz",
+    "lang": "en",
+    "nsfw": true,
+    "version": 1,
+    "config": {
+      "baseUrl": "https://www.pornhwaz.com",
+      "mangaPath": "webtoon",
       "adult": true
     }
   },

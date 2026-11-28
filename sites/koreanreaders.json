@@ -1,0 +1,27 @@
+[
+  {
+    "id": "koreanreaders.wolftoon",
+    "name": "Wolftoon",
+    "lang": "ko",
+    "nsfw": true,
+    "version": 1,
+    "config": {
+      "baseUrl": "https://wfwf548.com",
+      "directory": "https://wfwf511.com/",
+      "hostPattern": "^wfwf[0-9]{3,4}\\.com$",
+      "variant": "wolf"
+    }
+  },
+  {
+    "id": "koreanreaders.jjaptoon",
+    "name": "JJapToon",
+    "lang": "ko",
+    "nsfw": true,
+    "version": 1,
+    "config": {
+      "baseUrl": "https://www.jjaptoon008.com",
+      "hostPattern": "^(?:www\\.)?jjaptoon[0-9]{3}\\.com$",
+      "variant": "jjap"
+    }
+  }
+]

@@ -16,7 +16,8 @@ const OUT = join(ROOT, process.argv[2] ?? 'dist');
 const ID = /^[A-Za-z0-9_.-]{1,48}$/;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_SOURCES = 500;
-const TYPES = new Set(['anime', 'manga']);
+// `manhwa` is manga to Otavue, listed under its Manhwa section.
+const TYPES = new Set(['anime', 'manga', 'manhwa']);
 
 const REPO = {
   name: 'Otavue Extensions',
@@ -31,7 +32,7 @@ function headerOf(code, file) {
     if (!header[key]) throw new Error(`${file}: missing "// @${key}" in its header`);
   }
   if (!/^\d+\.\d+\.\d+$/.test(header.version)) throw new Error(`${file}: @version must look like 1.2.3`);
-  if (!TYPES.has(header.type)) throw new Error(`${file}: @type must be anime or manga`);
+  if (!TYPES.has(header.type)) throw new Error(`${file}: @type must be anime, manga or manhwa`);
   return header;
 }
 

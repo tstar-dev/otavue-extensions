@@ -5,20 +5,22 @@
 // The build puts `var SITE = { id, name, lang, baseUrl, ... };` above this file, one copy per site.
 // Site options (all optional except baseUrl):
 //   mangaPath     where titles live ("manga")           genrePath   genre archive path ("manga-genre")
-//   browse        "ajax" (madara_load_more) or "archive" (plain list pages)
+//   browse        "ajax" (madara_load_more), "archive" (plain list pages), or "cards" (`/?q=&pg=`)
 //   archiveAtSearch use the WordPress search page when the normal manga archive is missing (false)
 //   ajaxTemplate  madara_load_more's template           mangaOnly   only list "manga"-type posts (true)
-//   chapters      "auto", "page", "ajax", "admin", "paged" or "api" (/api/comics/<slug>/chapters)
+//   chapters      "auto", "page", "ajax", "admin", "paged", "reader" (chapter menu) or "api"
 //   dateFormat    e.g. "MMMM d, yyyy", "MM/dd/yyyy"     adult       keep titles the site marks 18+ (false)
 //   selectors     overrides for SELECTORS below         cookie      a Cookie header some sites need
 //   genreInputs   read genres from input[name="genre[]"] on the search page (false)
 //   imageReferer  "site" to send the site, not the chapter, as page images' Referer
 //
 // @theme madara
-// @version 1.0.5
+// @version 1.0.7
 // @type manga
 
 var BASE = String(SITE.baseUrl).replace(/\/+$/, '');
+var ID_BASE = BASE;
+var MOVING_HOST = SITE.movingHost ? new RegExp(SITE.movingHost, 'i') : null;
 var MANGA_PATH = SITE.mangaPath || 'manga';
 var GENRE_PATH = SITE.genrePath || 'manga-genre';
 var PAGE_SIZE = 25;
@@ -31,6 +33,7 @@ var SELECTORS = {
   item: 'div.page-item-detail, .manga__item, .c-tabs-item__content',
   itemLink: '.post-title a',
   itemTitle: null,
+  itemImage: 'img',
   next: 'div.nav-previous, a.nextpostslink, #navigation-ajax, .wp-pagenavi a.nextpostslink, a.next',
   title: 'div.post-title h3, div.post-title h1, #manga-title > h1',
   author: 'div.author-content > a, div.manga-authors > a',
@@ -68,6 +71,10 @@ function headers(extra) {
 async function request(url, options) {
   options = options || {};
   var res = await fetch(url, { method: options.method || 'GET', headers: headers(options.headers), body: options.body });
+  if (res.ok && res.url && MOVING_HOST && movingOrigin(url) && movingOrigin(res.url)) {
+    BASE = new URL(res.url).origin;
+    COVER_HEADERS.Referer = BASE + '/';
+  }
   if (res.ok || (options.allow && options.allow.indexOf(res.status) >= 0)) return res;
   if (res.status === 404) throw new Error(SITE.name + ' no longer has this.');
   if (res.status === 403 || res.status === 503 || res.status === 429) {
@@ -106,6 +113,19 @@ function hostOf(url) {
   return match ? match[1].toLowerCase() : '';
 }
 
+function movingOrigin(url) {
+  if (!MOVING_HOST) return false;
+  try {
+    var parsed = new URL(url);
+    return parsed.protocol === 'https:' && !parsed.port && !parsed.username && !parsed.password && MOVING_HOST.test(parsed.hostname);
+  } catch (e) { return false; }
+}
+
+function currentLink(url) {
+  var link = absolute(url);
+  return movingOrigin(link) ? link.replace(/^https:\/\/[^/]+/, BASE) : link;
+}
+
 /* ── titles ───────────────────────────────────────────────────────────── */
 
 function byteLength(text) {
@@ -115,6 +135,7 @@ function byteLength(text) {
 /** The title's link without query or fragment; `/?p=<id>` when it's too long to be Otavue's key. */
 function titleUrl(href, postId) {
   var url = absolute(href).replace(/[?#].*$/, '');
+  if (movingOrigin(url)) url = url.replace(/^https:\/\/[^/]+/, ID_BASE);
   if (url && byteLength(url) <= MAX_URL_BYTES) return url;
   return postId ? BASE + '/?p=' + postId : url;
 }
@@ -152,7 +173,7 @@ function itemsOf(doc) {
   var items = [];
   var seen = {};
   blocks.forEach(function (block) {
-    var link = first(block, SELECTORS.itemLink);
+    var link = attr(block, 'href') ? block : first(block, SELECTORS.itemLink);
     if (!link || !attr(link, 'href')) return;
     var url = titleUrl(attr(link, 'href'), postIdOf(block));
     var title = SELECTORS.itemTitle ? textOf(first(block, SELECTORS.itemTitle)) : textOf(link) || attr(link, 'title');
@@ -160,7 +181,7 @@ function itemsOf(doc) {
     // The "18+" badge on a card, for lists the request itself can't filter.
     if (!SITE.adult && first(block, '.manga-title-badges.adult')) return;
     seen[url] = true;
-    items.push({ title: title, url: url, cover: imageOf(first(block, 'img')), coverHeaders: COVER_HEADERS });
+    items.push({ title: title, url: url, cover: imageOf(first(block, SELECTORS.itemImage)), coverHeaders: COVER_HEADERS });
   });
   return { items: items, count: blocks.length };
 }
@@ -259,7 +280,16 @@ async function archiveList(pageNumber, sort, path, query) {
   return { items: itemsOf(doc).items, hasNextPage: Boolean(first(doc, SELECTORS.next)) };
 }
 
+/** A custom card catalogue on the home page, paged with `pg` and searched with `q`. */
+async function cardList(pageNumber, query) {
+  var params = ['mcat=all', 'pg=' + (pageNumber || 1)];
+  if (query) params.push('q=' + encodeURIComponent(query));
+  var doc = await page(BASE + '/?' + params.join('&'));
+  return { items: itemsOf(doc).items, hasNextPage: Boolean(first(doc, SELECTORS.next)) };
+}
+
 async function list(pageNumber, sort) {
+  if (SITE.browse === 'cards') return cardList(pageNumber, '');
   if (SITE.browse === 'archive') return archiveList(pageNumber, sort);
   return ajaxList(pageNumber, sort);
 }
@@ -277,6 +307,7 @@ async function search(query, pageNumber, options) {
   // WordPress search misses curly quotes the site itself prints ("It’s"), so they go back to straight ones.
   query = String(query || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').trim();
   pageNumber = pageNumber || 1;
+  if (SITE.browse === 'cards') return cardList(pageNumber, query);
   if (SITE.browse === 'archive') {
     var genre = [].concat(filters.genres || [])[0];
     if (genre) return archiveList(pageNumber, filters.sort, '/' + GENRE_PATH + '/' + genre + '/', query);
@@ -321,6 +352,7 @@ async function genresOf() {
 }
 
 async function getFilters() {
+  if (SITE.browse === 'cards') return [];
   var genres = await genresOf().catch(function () { return []; });
   var options = function (pairs) { return pairs.map(function (pair) { return { value: pair[0], label: pair[1] }; }); };
   if (SITE.browse === 'archive') {
@@ -376,7 +408,7 @@ function descriptionOf(doc) {
 
 /** The title page, from its URL (a `/?p=<id>` link is followed to the real page). */
 function titlePage(url) {
-  return page(absolute(url));
+  return page(currentLink(url));
 }
 
 async function getDetail(url) {
@@ -484,6 +516,19 @@ async function chaptersOf(doc) {
     if (inPage.length || mode === 'page') return numbered(inPage);
   }
   var titleLink = canonicalOf(doc);
+  if (mode === 'reader') {
+    var latestLink = absolute(attr(first(doc, '.btn-latest-ep'), 'href'), doc.url);
+    if (!latestLink.startsWith(titleLink)) return [];
+    var reader = await page(latestLink);
+    var entries = [];
+    all(reader, '#chapter-data-hidden select option[value]').forEach(function (option) {
+      var url = absolute(attr(option, 'value'), reader.url);
+      if (!url.startsWith(titleLink)) return;
+      var match = /\/(\d+(?:\.\d+)?)\/?$/.exec(url);
+      if (match) entries.push({ url: url, title: textOf(option), number: Number(match[1]), date: null });
+    });
+    return numbered(entries);
+  }
   if (mode === 'api') return apiChapters(titleLink);
   if (mode === 'paged') {
     var entries = [];
@@ -594,13 +639,13 @@ async function protectedPages(protector) {
 }
 
 async function getPages(url) {
-  url = absolute(url);
+  url = currentLink(url);
   var doc = await page(url);
   // Some sites show one page at a time unless asked for the whole list.
   if (first(doc, '#single-pager')) doc = await page(url + (url.indexOf('?') < 0 ? '?' : '&') + 'style=list');
   if (hostOf(doc.url) !== hostOf(BASE)) throw new Error('This chapter is only on ' + hostOf(doc.url) + ', not ' + SITE.name + '.');
   // Image hosts check where they're shown from: the chapter by default, the site itself where they insist (`imageReferer: "site"`).
-  var pageHeaders = { Referer: SITE.imageReferer === 'site' ? BASE + '/' : url, 'User-Agent': AGENT };
+  var pageHeaders = { Referer: SITE.imageReferer === 'site' ? BASE + '/' : doc.url, 'User-Agent': AGENT };
   var protector = first(doc, '#chapter-protector-data');
   if (protector) {
     return (await protectedPages(protector)).map(function (image) { return { url: image, headers: pageHeaders }; });

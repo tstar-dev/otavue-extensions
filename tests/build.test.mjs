@@ -15,7 +15,7 @@ describe('build', () => {
     assert.deepEqual(index.extractors, []);
     for (const source of index.sources) {
       assert.match(source.id, /^[A-Za-z0-9_.-]{1,48}$/);
-      assert.ok(['anime', 'manga'].includes(source.type));
+      assert.ok(['anime', 'manga', 'manhwa'].includes(source.type));
       assert.match(source.version, /^\d+\.\d+\.\d+\.\d+$/);
       const text = await readFile(join(out, source.file), 'utf8');
       assert.equal(source.sha256, createHash('sha256').update(text, 'utf8').digest('hex'));
@@ -25,5 +25,8 @@ describe('build', () => {
     const written = JSON.parse(await readFile(join(out, 'index.json'), 'utf8'));
     assert.deepEqual(written, index);
     assert.ok(index.sources.some((source) => source.id === 'mangadex.en' && source.nsfw === false));
+    assert.ok(index.sources.some((source) => source.id === 'mangathemesia.hentai20' && source.nsfw === true));
+    assert.ok(index.sources.some((source) => source.id === 'madara.pornhwaz' && source.nsfw === true));
+    assert.ok(index.sources.some((source) => source.id === 'madara.goodtoon' && source.lang === 'ko' && source.nsfw === true));
   });
 });

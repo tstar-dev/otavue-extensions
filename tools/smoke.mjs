@@ -30,7 +30,8 @@ async function bridgeFetch(url, opts = {}) {
     const code = error.cause?.code ?? '';
     throw new Error(REFUSED.has(code) ? `connection refused or reset (${code})` : `${error.message}${code ? ` (${code})` : ''}`);
   });
-  const text = await res.text();
+  const koreanHtml = /^text\/html\b.*\bcharset\s*=\s*["']?(?:euc-kr|ks_c_5601-1987)\b/i.test(res.headers.get('content-type') ?? '');
+  const text = koreanHtml ? new TextDecoder('euc-kr').decode(await res.arrayBuffer()) : await res.text();
   // Otavue hands sources the response headers with lower-case names.
   const headers = {};
   res.headers.forEach((value, name) => { headers[name.toLowerCase()] = value; });
@@ -58,11 +59,11 @@ async function check(entry, code, log) {
   for (const item of popular.slice(0, 6)) {
     // One title that's gone (a list can run ahead of its pages) isn't the source failing; nothing readable is.
     const detail = await source.getDetail(item.url, {}).catch((error) => {
-      if (/no longer has this/.test(error.message)) return null;
+      if (/no longer has this|^Title unavailable\.$/.test(error.message)) return null;
       throw error;
     });
     if (!detail) {
-      report('detail', `${item.title}: gone (404), trying the next title`);
+      report('detail', `${item.title}: unavailable, trying the next title`);
       continue;
     }
     const chapters = detail.chapters?.length ? detail.chapters : await source.getChapters(item.url);

@@ -83,6 +83,17 @@
     }
   },
   {
+    "id": "mangathemesia.hentai20",
+    "name": "Hentai20",
+    "lang": "en",
+    "nsfw": true,
+    "version": 1,
+    "config": {
+      "baseUrl": "https://hentai20.io",
+      "adult": true
+    }
+  },
+  {
     "id": "mangathemesia.kingofshojo",
     "name": "King of Shojo",
     "lang": "en",

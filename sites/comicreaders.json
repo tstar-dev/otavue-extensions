@@ -1,0 +1,18 @@
+[
+  {
+    "id": "comicreaders.pornhwadb",
+    "name": "PornhwaDB Reader",
+    "lang": "en",
+    "nsfw": true,
+    "version": 1,
+    "config": { "baseUrl": "https://pornhwareader.com", "variant": "pornhwadb" }
+  },
+  {
+    "id": "comicreaders.18porncomic",
+    "name": "18PornComic",
+    "lang": "en",
+    "nsfw": true,
+    "version": 1,
+    "config": { "baseUrl": "https://18porncomic.com", "variant": "18porncomic" }
+  }
+]
