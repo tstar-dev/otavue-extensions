@@ -1,0 +1,25 @@
+[
+  {
+    "id": "manhwah.manhwah",
+    "name": "ManhwaH",
+    "lang": "en",
+    "nsfw": true,
+    "version": 1,
+    "config": {
+      "baseUrl": "https://manhwah.com",
+      "apiUrl": "https://api.manhwah.com/api/v1"
+    }
+  },
+  {
+    "id": "manhwah.raw",
+    "name": "ManhwaH (Korean raws)",
+    "lang": "ko",
+    "nsfw": true,
+    "version": 1,
+    "config": {
+      "baseUrl": "https://manhwah.com",
+      "apiUrl": "https://api.manhwah.com/api/v1",
+      "raws": true
+    }
+  }
+]

@@ -14,6 +14,7 @@ before(async () => {
   await build(out);
   sources.mangadass = await readFile(join(out, 'sources', 'yiimadara.mangadass.js'), 'utf8');
   sources.mangadna = await readFile(join(out, 'sources', 'yiimadara.mangadna.js'), 'utf8');
+  sources.manga18fx = await readFile(join(out, 'sources', 'yiimadara.manga18fx.js'), 'utf8');
 });
 
 const BASE = 'https://mangadass.com';
@@ -94,5 +95,16 @@ describe('YiiMadara', () => {
     assert.deepEqual(requests.map((request) => request.url), ['https://mangadna.com/manga/page/2?orderby=trending', 'https://mangadna.com/manhwa-raw/3']);
     const filters = await source.getFilters();
     assert.deepEqual(filters.find((filter) => filter.key === 'category').options.map((option) => option.value), ['', 'manhwa-raw']);
+  });
+
+  it('reads one image per page block when ads sit inside the reader (Manga18fx)', async () => {
+    const html = `<div class="read-content"><div class="kadx"><script src="https://ads.example/a.js"></script></div>
+      <div class="page-break"><img class="loading p1" data-src="https://img01.manga18fx.com/online/821/289/1-655.jpg" src="https://img01.manga18fx.com/online/821/289/1-655.jpg"></div>
+      <div class="kadx"><ins data-zoneid="1"></ins></div>
+      <div class="page-break"><img class="loading p2" data-src="https://img01.manga18fx.com/online/821/289/2-54655.jpg"></div>
+      </div>`;
+    const { fetchImpl } = fakeFetch([[() => true, html]]);
+    const pages = await loadSource(sources.manga18fx, fetchImpl).getPages('https://manga18fx.com/manga/my-high-school-bully-01/chapter-289');
+    assert.deepEqual(pages.map((page) => page.url.split('/').pop()), ['1-655.jpg', '2-54655.jpg']);
   });
 });

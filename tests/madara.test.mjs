@@ -13,7 +13,7 @@ const sources = {};
 before(async () => {
   const out = join(tmpdir(), `otavue-extensions-madara-${process.pid}`);
   await build(out);
-  for (const id of ['madara.mangasushi', 'madara.anisascans', 'madara.lilymanga', 'madara.novelcrow', 'madara.topmanhuafan', 'madara.zinmanganet', 'madara.zazamanga']) {
+  for (const id of ['madara.mangasushi', 'madara.anisascans', 'madara.goodtoon', 'madara.lilymanga', 'madara.novelcrow', 'madara.topmanhuafan', 'madara.zinmanganet', 'madara.zazamanga']) {
     sources[id] = await readFile(join(out, 'sources', `${id}.js`), 'utf8');
   }
 });
@@ -285,5 +285,31 @@ describe('Madara', () => {
     const { fetchImpl } = recording([[() => true, '<html>ad</html>']]);
     const offsite = async (url, opts) => ({ ...(await fetchImpl(url, opts)), url: 'https://ads.example.com/landing' });
     await assert.rejects(loadSource(sources['madara.mangasushi'], offsite).getPages(CHAPTER), /only on ads\.example\.com/);
+  });
+
+  it('reads GoodToon’s custom card catalogue and only the chapters listed in its reader menu', async () => {
+    const title = 'https://www.goodtoon013.com/manga/gt-7/';
+    const list = `<div class="card-grid"><a class="card" href="${title}"><div class="thumb"><img class="platform-icon" src="/icon.png"><img data-src="https://img.goodtoon9001.top/gt-7/cover.jpg"></div><div class="subject">작품</div></a></div><div class="pagination"><a href="/?mcat=all&pg=2">다음 »</a></div>`;
+    const detail = `<link rel="canonical" href="${title}"><a class="btn-first-ep" href="${title}1권/1/"></a><a class="btn-latest-ep" href="${title}1권/3/"></a>`;
+    const reader = `<div id="chapter-data-hidden"><select><option value="${title}3/">3화</option><option value="${title}1/">1화</option></select></div><div class="reading-content"><img class="wp-manga-chapter-img" data-src="https://img.goodtoon9001.top/gt-7/ch-3/001.jpg"></div>`;
+    const { fetchImpl, requests } = fakeFetch([
+      [(url) => url.pathname === '/' && url.searchParams.get('pg') === '2', list],
+      [(url) => url.pathname === '/manga/gt-7/', detail],
+      [(url) => url.pathname === '/manga/gt-7/1%EA%B6%8C/3/', reader],
+      [(url) => url.pathname === '/manga/gt-7/3/', reader],
+    ]);
+    const source = loadSource(sources['madara.goodtoon'], fetchImpl);
+    const page = await source.popular({ page: 2 });
+    assert.equal(requests[0].url, 'https://www.goodtoon013.com/?mcat=all&pg=2');
+    assert.deepEqual(page, {
+      items: [{ title: '작품', url: title, cover: 'https://img.goodtoon9001.top/gt-7/cover.jpg', coverHeaders: { Referer: 'https://www.goodtoon013.com/' } }],
+      hasNextPage: true,
+    });
+    const chapters = await source.getChapters(title);
+    assert.deepEqual(chapters.map((chapter) => chapter.number), [1, 3]);
+    assert.deepEqual(await source.getPages(chapters[1].url), [{
+      url: 'https://img.goodtoon9001.top/gt-7/ch-3/001.jpg',
+      headers: { Referer: `${title}3/`, 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' },
+    }]);
   });
 });

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "baetoon.baetoon",
+    "name": "BaeToon",
+    "lang": "en",
+    "nsfw": false,
+    "version": 1,
+    "config": {
+      "baseUrl": "https://baetoon.com"
+    }
+  }
+]

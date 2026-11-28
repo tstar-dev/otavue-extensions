@@ -11,18 +11,16 @@ Sites taken out of the repository, and why, so they aren't added back. Newest fi
 | 2026-10-21 | wpcomics.xoxocomics | Not added yet (XOXO Comics, xoxocomic.com): broken images. Lists, title pages and issue lists work, but most issues' page images answer with the site's "404 Not Found" page (status 200, HTML), also in a real browser with the site's cookies: 3 of 18 sampled issues had images (older ones, such as Justice League: Darkseid War: Batman #1). WPComics template not written. |
 | 2026-10-21 | mmrcms.readcomicsonline | Not added yet (Read Comics Online, readcomicsonline.ru): Cloudflare browser check on every request; needs a check on the device first. MMRCMS template not written. |
 | 2026-10-21 | manhwaz.manhwahub | Not added yet (ManhwaHub, manhwahub.net): not reachable (the TLS connection is dropped). ManhwaZ template not written. |
-| 2026-10-21 | yiimadara.manga18fx | Not added (Manga18fx): adult-only (Keiyoushi marks it NSFW). |
-| 2026-10-21 | yiimadara.manga18me | Not added (Manga18Me): adult-only (Keiyoushi marks it NSFW). |
-| 2026-10-21 | yiimadara.manhwa18cc | Not added (Manhwa18.cc): adult-only (Keiyoushi marks it NSFW). |
-| 2026-10-21 | yiimadara.manhwaus | Not added (ManhwaUS): adult-only (Keiyoushi marks it NSFW). |
-| 2026-10-21 | yiimadara.readmanga18 | Not added (ReadManga18): adult-only (Keiyoushi marks it NSFW). |
-| 2026-10-21 | mangak.toonilyme | Not added (Toonily.me, toontop.io): adult-only (Keiyoushi marks it NSFW). |
+| 2026-10-21 | yiimadara.manga18me | Not added yet (Manga18Me): adult-only source is now eligible as `nsfw: true`; re-check before adding. |
+| 2026-10-21 | yiimadara.manhwaus | Not added yet (ManhwaUS): adult-only source is now eligible as `nsfw: true`; re-check before adding. |
+| 2026-10-21 | yiimadara.readmanga18 | Not added yet (ReadManga18): adult-only source is now eligible as `nsfw: true`; re-check before adding. |
+| 2026-10-21 | mangak.toonilyme | Not added yet (Toonily.me, toontop.io): adult-only source is now eligible as `nsfw: true`; re-check before adding. |
 | 2026-10-21 | mangabox.manganato | Not added yet (Manganato): search (its quick-search JSON, and /search/story/) is behind a Cloudflare browser check on manganato.gg, and its other domains (natomanga.com, nelomanga.net) challenge every request. Same catalogue as Mangabat and Mangakakalot. |
-| 2026-10-21 | yiimanga.fourporncomic | Not added (4PornComic): adult-only (Keiyoushi marks it NSFW). |
-| 2026-10-21 | yiimanga.hentai20lol | Not added (Hentai20 (Unoriginal)): adult-only (Keiyoushi marks it NSFW). |
-| 2026-10-21 | yiimanga.myreadingcomic | Not added (MyReadingComic): adult-only (Keiyoushi marks it NSFW). |
-| 2026-10-21 | yiimanga.leermanhwas | Not added (LeerManhwas): adult-only (Keiyoushi marks it NSFW). |
-| 2026-10-21 | yiimanga.tmomanhwa | Not added (TmoManhwa): adult-only (Keiyoushi marks it NSFW). |
+| 2026-10-21 | yiimanga.fourporncomic | Not added yet (4PornComic): adult-only source is now eligible as `nsfw: true`; re-check before adding. |
+| 2026-10-21 | yiimanga.hentai20lol | Superseded: Hentai20 is now included directly as `mangathemesia.hentai20`, marked `nsfw: true`. |
+| 2026-10-21 | yiimanga.myreadingcomic | Not added yet (MyReadingComic): adult-only source is now eligible as `nsfw: true`; re-check before adding. |
+| 2026-10-21 | yiimanga.leermanhwas | Not added yet (LeerManhwas): adult-only source is now eligible as `nsfw: true`; re-check before adding. |
+| 2026-10-21 | yiimanga.tmomanhwa | Not added yet (TmoManhwa): adult-only source is now eligible as `nsfw: true`; re-check before adding. |
 | 2026-10-21 | iken.renascans | Not added yet (Renascans): Down (Cloudflare 522; api.renascans.net no longer resolves). |
 | 2026-10-21 | iken.vanillascans | Not added yet (Vanilla Scans): Down (Cloudflare 521, site and API). |
 | 2026-10-21 | mangahub.mangafox | Not added yet (MangaFox.fun): MangaHub template not written. Its API (api.mghcdn.com) answers every non-browser request with a Cloudflare challenge; needs a check on the device first. |
@@ -85,4 +83,4 @@ Sites taken out of the repository, and why, so they aren't added back. Newest fi
 | 2026-10-20 | comici.mangabang | Not added yet: the whole site showed a maintenance page (メンテナンス中). Re-check and add back. |
 | 2026-10-20 | comici.booklistastudio | Not added yet: its page API showed a maintenance page. Re-check and add back. |
 
-Not considered: Keiyoushi's English sites marked NSFW (adult-only): 38 on Madara, 2 on MangaThemesia, 2 on Keyoapp.
+Adult-only sites are eligible when they are marked `nsfw: true`; the remaining upstream sites still need individual availability and reader checks before being added.

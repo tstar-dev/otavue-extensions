@@ -1,0 +1,10 @@
+[
+  {
+    "id": "webtoonclub.webtoonclub",
+    "name": "WebtoonClub",
+    "lang": "en",
+    "nsfw": false,
+    "version": 1,
+    "config": { "baseUrl": "https://webtoonclub.com" }
+  }
+]

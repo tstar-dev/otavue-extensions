@@ -14,7 +14,7 @@
 // Search answers 500 to a plain apostrophe, so it's sent as ’.
 //
 // @theme yiimadara
-// @version 1.0.0
+// @version 1.0.1
 // @type manga
 
 var BASE = String(SITE.baseUrl).replace(/\/+$/, '');
@@ -222,14 +222,29 @@ async function getChapters(url) {
  * The reader's image links, read from the raw HTML: its tags quote `alt` with ' around titles that contain one
  * ("alt='A Returner's Magic…'"), which throws an HTML parser off every other image.
  */
+/** The page image in a reader `<img>` tag: lazy `data-src` first. */
+function readerImageOf(tag, base) {
+  var match = /\bdata-src\s*=\s*["']([^"'\s>]+)/i.exec(tag) || /\bsrc\s*=\s*["']([^"'\s>]+)/i.exec(tag);
+  return match ? absolute(decodeEntities(match[1]), base) : '';
+}
+
+/**
+ * The reader's images: one per `page-break` block where the page has them
+ * (Manga18fx puts ad blocks inside the reader, so its first `</div>` isn't the
+ * reader's end), else every image in the reader up to its first `</div>`.
+ */
 function readerImages(html, base) {
+  var breaks = html.split(/<div\b[^>]*class=["'][^"']*\bpage-break\b[^"']*["'][^>]*>/i).slice(1);
+  if (breaks.length) {
+    return breaks.map(function (part) {
+      var tag = (/<img\b[^>]*>/i.exec(part.slice(0, part.search(/<\/div>/i) < 0 ? undefined : part.search(/<\/div>/i))) || [])[0];
+      return tag ? readerImageOf(tag, base) : '';
+    }).filter(Boolean);
+  }
   var start = html.search(/class=["'][^"']*\bread-content\b/);
   if (start < 0) return [];
   var block = html.slice(start, html.indexOf('</div>', start) < 0 ? undefined : html.indexOf('</div>', start));
-  return block.split(/<img\b/i).slice(1).map(function (tag) {
-    var match = /\bdata-src\s*=\s*["']([^"'\s>]+)/i.exec(tag) || /\bsrc\s*=\s*["']([^"'\s>]+)/i.exec(tag);
-    return match ? absolute(decodeEntities(match[1]), base) : '';
-  }).filter(Boolean);
+  return block.split(/<img\b/i).slice(1).map(function (tag) { return readerImageOf(tag, base); }).filter(Boolean);
 }
 
 async function getPages(url) {

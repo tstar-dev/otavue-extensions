@@ -1,0 +1,12 @@
+[
+  {
+    "id": "toondex.toondex",
+    "name": "ToonDex",
+    "lang": "en",
+    "nsfw": true,
+    "version": 1,
+    "config": {
+      "baseUrl": "https://toondex.xyz"
+    }
+  }
+]
