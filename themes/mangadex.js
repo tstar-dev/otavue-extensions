@@ -340,9 +340,15 @@ async function getChapters(url) {
   return (await chapterList(idFrom(url, 'title'))).chapters;
 }
 
-async function getPages(url) {
+// `options.dataSaver` (Otavue's download setting) asks for MangaDex's smaller data-saver images. Those
+// pages say so (`dataSaver: true`), so the app knows which copy it saved; without them, the originals.
+async function getPages(url, options) {
   var body = await api('/at-home/server/' + idFrom(url, 'chapter'));
   var chapter = body.chapter;
   if (!chapter || !chapter.data || chapter.data.length === 0) throw new Error('MangaDex has no pages for this chapter.');
+  var saver = chapter.dataSaver || [];
+  if (options && options.dataSaver && saver.length === chapter.data.length) {
+    return saver.map(function (file) { return { url: body.baseUrl + '/data-saver/' + chapter.hash + '/' + file, dataSaver: true }; });
+  }
   return chapter.data.map(function (file) { return body.baseUrl + '/data/' + chapter.hash + '/' + file; });
 }

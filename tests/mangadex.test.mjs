@@ -118,6 +118,14 @@ describe('MangaDex', () => {
     assert.equal(pages[0], `${atHome.baseUrl}/data/${atHome.chapter.hash}/${atHome.chapter.data[0]}`);
   });
 
+  it('sends the data-saver images when asked, and says so', async () => {
+    const atHome = await fixture('mangadex/at-home.json');
+    const { fetchImpl } = fakeFetch([[path(/^\/at-home\/server\//), atHome]]);
+    const pages = await loadSource(code, fetchImpl).getPages('https://mangadex.org/chapter/82d3cae0-27ea-48f0-aa51-d1cdffad2819', { dataSaver: true });
+    assert.equal(pages.length, atHome.chapter.dataSaver.length);
+    assert.deepEqual(pages[0], { url: `${atHome.baseUrl}/data-saver/${atHome.chapter.hash}/${atHome.chapter.dataSaver[0]}`, dataSaver: true });
+  });
+
   it('waits out a rate limit, and explains other failures', async () => {
     let calls = 0;
     const { fetchImpl } = fakeFetch([[path(/^\/manga$/), async () => (++calls === 1 ? { status: 429, body: '' } : await fixture('mangadex/popular.json'))]]);
